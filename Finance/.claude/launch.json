@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "api", "runtimeExecutable": "bash", "runtimeArgs": ["scripts/dev-api.sh"], "port": 8000 },
+    { "name": "web", "runtimeExecutable": "bash", "runtimeArgs": ["scripts/dev-web.sh"], "port": 3000 }
+  ]
+}
