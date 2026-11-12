@@ -39,7 +39,11 @@ export function ChatThread({ assessmentId, path, full }: { assessmentId: number 
   useEffect(() => {
     api(`/assistant/history${qs}`).then(setMsgs).catch(() => setMsgs([]));
   }, [qs]);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [msgs, busy]);
+  useEffect(() => {
+    // Cuộn trong khung hội thoại, không kéo cả trang. Không trả về gì: Chrome mới cho scrollIntoView trả Promise.
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [msgs, busy]);
 
   async function ask(text: string) {
     const question = text.trim();

@@ -103,16 +103,30 @@ def _dossier_answer(db: Session, a: Assessment, lang: str) -> tuple[str, list[di
     results = {r.criterion_id: r for r in db.scalars(select(Result).where(Result.assessment_id == a.id))}
     gaps = sorted(summary["gains"].items(), key=lambda kv: (crits[int(kv[0])].kind != "mandatory", -kv[1]))
     lines, sources = [], []
+    pts = "điểm" if lang == "vi" else "pts"
+    fmt = lambda g: ("+" if g >= 0 else "") + (f"{g:g}".replace(".", ",") if lang == "vi" else f"{g:g}")  # noqa: E731
     for cid, gain in gaps[:5]:
         c, r = crits[int(cid)], results.get(int(cid))
         title = c.title.get(lang) or c.title["vi"]
         why = (r.reason.get(lang) or r.reason.get("vi", "")) if r else ""
-        lines.append(f"• {title} ({'+' if gain >= 0 else ''}{gain:g} {'điểm' if lang == 'vi' else 'pts'}): {why}")
+        lines.append(f"• {title} ({fmt(gain)} {pts}): {why}")
         sources.append({"label": ("Tiêu chí " if lang == "vi" else "Criterion ") + f"{c.code}: {title}", "url": f"/assessments/{a.id}/criteria/{c.id}", "kind": "dossier"})
+    v = summary["voluntary"]
+    # Thiếu số lượng tiêu chí tự nguyện hoặc thiếu nhóm không hiện trong danh sách thiếu sót (vì chưa được chọn),
+    # nên phải nói riêng; nếu không người dùng tưởng khắc phục các mục trên là đủ điều kiện.
+    need = 0 if v["exempt"] else max(0, v["threshold"] - v["pass"])
+    if need:
+        lines.append(f"• Cần thêm {need} tiêu chí tự nguyện đạt để đủ ngưỡng {v['threshold']}. Chọn thêm ở trang “Chọn bộ tiêu chí” rồi tải tài liệu."
+                     if lang == "vi" else
+                     f"• {need} more voluntary criteria must be met to reach the threshold of {v['threshold']}. Add them on the Criteria page, then upload documents.")
+        sources.append({"label": "Chọn bộ tiêu chí" if lang == "vi" else "Choose criteria", "url": f"/assessments/{a.id}/criteria", "kind": "dossier"})
+    if summary.get("missing_groups"):
+        groups = ", ".join(summary["missing_groups"])
+        lines.append(f"• Tiêu chí tự nguyện chưa có ở nhóm {groups}; phải bao quát đủ ba nhóm E, S, G." if lang == "vi"
+                     else f"• No voluntary criterion selected in group {groups}; all three groups E, S, G must be covered.")
     if not lines:
         text = ("Hồ sơ không còn thiếu sót nào trong phạm vi đã chọn." if lang == "vi" else "There are no remaining gaps within the selected scope.")
     else:
-        v = summary["voluntary"]
         head = (f"Hồ sơ đang được {summary['score']} điểm, {'đủ' if summary['eligible'] else 'chưa đủ'} điều kiện. Bắt buộc đạt {summary['mandatory']['pass']}/{summary['mandatory']['total']}, tự nguyện đạt {v['pass']}/{v['threshold']}. Nên khắc phục theo thứ tự:"
                 if lang == "vi" else
                 f"Your dossier scores {summary['score']} and is {'eligible' if summary['eligible'] else 'not yet eligible'}. Mandatory {summary['mandatory']['pass']}/{summary['mandatory']['total']}, voluntary {v['pass']}/{v['threshold']}. Fix in this order:")
@@ -121,6 +135,7 @@ def _dossier_answer(db: Session, a: Assessment, lang: str) -> tuple[str, list[di
 
 
 _GAP_INTENT = re.compile(r"(bo sung|con thieu|thieu gi|chua dat|chua du|khac phuc|vi sao|tai sao|what.*(missing|need)|why.*(not|fail)|how.*(improve|fix)|to pass)")
+_PERSONAL = re.compile(r"\b(toi|minh|chung toi|cua toi|ho so cua toi|doanh nghiep toi|my|i|we|our)\b")
 _GUARANTEE = re.compile(r"(chac chan duoc vay|co duoc vay khong|duoc vay khong|will i get the loan|guarantee.*loan|be approved)")
 
 
@@ -139,6 +154,16 @@ def answer(db: Session, question: str, a: Assessment | None) -> dict:
             got = _dossier_answer(db, a, lang)
             if got:
                 return {"content": got[0], "sources": got[1], "grounded": True, "lang": lang}
+    if not a and _GAP_INTENT.search(qn) and _PERSONAL.search(qn):
+        # Hỏi về hồ sơ của chính mình nhưng chưa chọn hồ sơ: không đoán, chỉ cách chọn và nêu quy tắc chung.
+        rule = retrieve(db, "Quy tắc kết luận đủ điều kiện tiêu chí bắt buộc ngưỡng ba nhóm" if lang == "vi"
+                        else "Eligibility rule mandatory voluntary threshold groups", None, lang, k=1)
+        text = ("Câu hỏi này cần biết hồ sơ của bạn. Hãy chọn đợt đánh giá ở mục “Đang hỏi về”, hoặc hỏi ngay trong trang Kết quả của đợt đó. "
+                "Nói chung, hồ sơ đủ điều kiện khi đạt mọi tiêu chí bắt buộc, đủ số tiêu chí tự nguyện theo quy mô và các tiêu chí tự nguyện bao quát cả ba nhóm E, S, G."
+                if lang == "vi" else
+                "This needs your dossier. Pick an assessment under “Asking about”, or ask from that assessment's Results page. "
+                "In general, a dossier is eligible when every mandatory criterion is met, enough voluntary criteria for its size are met, and they cover all three groups E, S and G.")
+        return {"content": text, "sources": [{"label": h["label"], "url": h["url"], "kind": h["kind"]} for h in rule], "grounded": True, "lang": lang}
     hits = retrieve(db, question, a, lang)
     if not hits:
         text = ("Tôi không tìm thấy căn cứ cho câu hỏi này trong kho tri thức của nền tảng nên không trả lời để tránh suy đoán. Bạn có thể hỏi cách khác, hoặc đặt lịch với chuyên viên thẩm tra để được giải đáp."

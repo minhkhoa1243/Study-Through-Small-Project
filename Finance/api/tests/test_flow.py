@@ -364,3 +364,16 @@ def test_dev_switch_is_off_when_google_is_configured(monkeypatch):
     c = TestClient(app)
     assert c.post("/api/auth/dev-switch", json={"role": "admin"}).status_code == 404
     assert c.post("/api/auth/dev-login", json={"email": "x@example.com"}).status_code == 404
+
+
+def test_assistant_mentions_missing_voluntary_and_asks_for_dossier_when_none():
+    c = S["biz"]
+    r = c.post("/api/assistant/ask", json={"question": "Tôi cần bổ sung gì để đạt?", "assessment_id": 1}).json()["answer"]
+    assert "tiêu chí tự nguyện đạt để đủ ngưỡng 12" in r["content"]  # 8/12 tự nguyện: phải nói còn thiếu 4
+    assert any(s["url"].endswith("/criteria") for s in r["sources"])
+    r = c.post("/api/assistant/ask", json={"question": "Tôi cần bổ sung gì để đạt?"}).json()["answer"]
+    assert "chọn đợt đánh giá" in r["content"] and r["sources"]
+    r = c.post("/api/assistant/ask", json={"question": "What do I need to pass?"}).json()["answer"]
+    assert "Pick an assessment" in r["content"]
+    r = c.post("/api/assistant/ask", json={"question": "Vì sao điểm cao không bù được tiêu chí bắt buộc?"}).json()["answer"]
+    assert "chọn đợt đánh giá" not in r["content"] and r["sources"]  # câu hỏi chung vẫn trả lời từ kho tri thức
