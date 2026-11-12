@@ -43,7 +43,7 @@ def login_user(db: Session, email: str, name: str, picture: str, admin: bool) ->
 
 @router.get("/auth/config")
 def auth_config():
-    return {"google": bool(settings.google_client_id), "dev_login": settings.dev_login, "dev_switch": settings.dev_login,
+    return {"google": bool(settings.google_client_id), "dev_login": settings.dev_login, "dev_switch": settings.dev_login, "platform_name": settings.platform_legal_name,
             "idle_minutes": settings.session_idle_minutes, "payment_provider": settings.payment_provider}
 
 
@@ -148,6 +148,7 @@ class Onboarding(BaseModel):
     role: str = Field(pattern="^(business|verifier)$")
     expertise: list[str] = []
     certificate: str = ""
+    accept_contractor: bool = False  # chuyên viên: đồng ý hợp đồng cộng tác thẩm tra với nền tảng
 
 
 @router.post("/me/onboarding")
@@ -160,6 +161,9 @@ def onboarding(body: Onboarding, request: Request, user: User = Depends(current_
     if body.role == "verifier":
         if not body.expertise or not body.certificate.strip():
             raise HTTPException(422, "expertise_required")
+        if not body.accept_contractor:
+            raise HTTPException(422, "contractor_agreement_required")
+        user.contractor_agreed_at = now()
         user.expertise, user.certificate, user.verifier_status = body.expertise, body.certificate.strip(), "pending"
         for admin in db.scalars(select(User).where(User.role == "admin")):
             notify(db, admin, "verifier_pending", L(f"Chuyên viên chờ duyệt: {user.name}", f"Verifier awaiting approval: {user.name}"), link="/admin?tab=verifiers")

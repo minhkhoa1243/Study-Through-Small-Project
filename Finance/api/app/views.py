@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import checks, payments, scoring
+from .config import settings
 from .core import L, get_setting
 from .models import Assessment, Bank, Booking, Company, Criterion, Document, DossierCode, Metric, Order, Result, Review, User
 
@@ -61,7 +62,8 @@ def framework_suggestions(c: Company) -> list[dict]:
 def user_out(u: User) -> dict:
     return {"id": u.id, "email": u.email, "name": u.name, "picture": u.picture, "role": u.role,
             "verifier_status": u.verifier_status, "expertise": u.expertise, "certificate": u.certificate,
-            "phone": u.phone, "locale": u.locale, "terms_accepted": bool(u.terms_at), "email_prefs": u.email_prefs or {}}
+            "phone": u.phone, "locale": u.locale, "terms_accepted": bool(u.terms_at), "email_prefs": u.email_prefs or {},
+            "contractor_agreed_at": u.contractor_agreed_at.isoformat() if u.contractor_agreed_at else None}
 
 
 def company_out(c: Company) -> dict:
@@ -88,7 +90,8 @@ def order_out(o: Order) -> dict:
     return {"code": o.code, "service": o.service, "amount": o.amount, "status": o.status, "assessment_id": o.assessment_id,
             "booking_id": o.booking_id, "txn_id": o.txn_id, "refund_amount": o.refund_amount, "refund_note": o.refund_note,
             "created_at": o.created_at.isoformat(), "paid_at": o.paid_at.isoformat() if o.paid_at else None,
-            "refunded_at": o.refunded_at.isoformat() if o.refunded_at else None}
+            "refunded_at": o.refunded_at.isoformat() if o.refunded_at else None,
+            "seller": {"name": settings.platform_legal_name, "tax_code": settings.platform_tax_code}}
 
 
 def booking_out(db: Session, b: Booking) -> dict:
@@ -186,11 +189,13 @@ def code_out(x: DossierCode) -> dict:
     return {"id": x.id, "hint": x.hint, "level": x.level, "created_at": x.created_at.isoformat(),
             "expires_at": x.expires_at.isoformat() if x.expires_at else None,
             "revoked_at": x.revoked_at.isoformat() if x.revoked_at else None,
-            "files": len(x.manifest), "score": (x.snapshot.get("summary") or {}).get("score")}
+            "files": len(x.manifest), "score": (x.snapshot.get("summary") or {}).get("score"),
+            "recipient_email": x.recipient_email, "recipient_org": x.recipient_org or "", "purpose": x.purpose or "",
+            "include_documents": bool(x.include_documents), "legacy": not x.recipient_email}
 
 
 COMMITMENT = ("Tôi cam kết đã trực tiếp kiểm tra các mục nêu trong biên bản này theo đúng phạm vi đã ghi, kết luận của tôi là trung thực, "
-              "và tôi chịu trách nhiệm về các kết luận đó nếu kiểm định sai. Tôi không có quan hệ lợi ích với doanh nghiệp được thẩm tra.")
+              "và tôi chịu trách nhiệm về các kết luận đó nếu kết luận sai. Tôi không có quan hệ lợi ích với doanh nghiệp được thẩm tra.")
 
 
 def verification_report(db: Session, b: Booking) -> dict:
@@ -201,4 +206,5 @@ def verification_report(db: Session, b: Booking) -> dict:
     return {"company": a.company.name, "tax_code": a.company.tax_code, "period": a.period, "verifier": b.verifier.name,
             "verifier_email": b.verifier.email, "scope": b.scope, "mode": b.mode, "appointment": b.appointment.strftime("%d/%m/%Y"),
             "signed_at": (b.signed_at.isoformat() if b.signed_at else ""), "commitment_at": (b.commitment_at.isoformat() if b.commitment_at else ""),
-            "conflict_at": (b.conflict_declared_at.isoformat() if b.conflict_declared_at else ""), "items": items, "commitment": COMMITMENT}
+            "conflict_at": (b.conflict_declared_at.isoformat() if b.conflict_declared_at else ""), "items": items, "commitment": COMMITMENT,
+            "platform": settings.platform_legal_name}

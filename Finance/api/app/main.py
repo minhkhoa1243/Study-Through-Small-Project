@@ -6,12 +6,14 @@ from starlette.middleware.sessions import SessionMiddleware
 from . import jobs, routes_admin, routes_assistant, routes_auth, routes_business, routes_public, routes_verifier
 from .config import settings
 from .db import Base, SessionLocal, engine
+from .migrate import add_missing_columns
 from .seed import seed
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
+    add_missing_columns()
     with SessionLocal() as db:
         seed(db)
     stop = jobs.start_inline_worker() if settings.inline_worker else None

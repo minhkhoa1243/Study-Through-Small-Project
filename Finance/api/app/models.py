@@ -32,6 +32,7 @@ class User(Base):
     phone: Mapped[str] = mapped_column(String(40), default="")
     locale: Mapped[str] = mapped_column(String(5), default="vi")
     terms_at: Mapped[datetime | None] = mapped_column(DateTime)
+    contractor_agreed_at: Mapped[datetime | None] = mapped_column(DateTime)  # chuyên viên đồng ý hợp đồng cộng tác với nền tảng
     email_prefs: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
@@ -249,14 +250,36 @@ class DossierCode(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    # Người nhận được định danh: chỉ email này mới mở được mã (sau khi nhập mã xác thực gửi qua email).
+    recipient_email: Mapped[str | None] = mapped_column(String(255))
+    recipient_org: Mapped[str | None] = mapped_column(String(255), default="")
+    purpose: Mapped[str | None] = mapped_column(String(300), default="")
+    include_documents: Mapped[bool | None] = mapped_column(Boolean, default=False)
+
+
+class LookupChallenge(Base):
+    """Một lần xác thực người nhận: mã OTP gửi tới email người nhận, đổi được lấy phiên xem có hạn."""
+    __tablename__ = "lookup_challenges"
+    id: Mapped[int] = pk()
+    code_id: Mapped[int] = fk("dossier_codes.id")
+    email: Mapped[str] = mapped_column(String(255))
+    otp_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime)
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
+    token_expires_at: Mapped[datetime | None] = mapped_column(DateTime)
+    ip: Mapped[str] = mapped_column(String(60), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
 class LookupLog(Base):
     __tablename__ = "lookup_logs"
     id: Mapped[int] = pk()
     code_id: Mapped[int | None] = mapped_column(Integer, index=True)
-    action: Mapped[str] = mapped_column(String(20))  # view | download | file | fail
+    action: Mapped[str] = mapped_column(String(20))  # otp_sent | verified | view | download | file | fail
     ip: Mapped[str] = mapped_column(String(60), default="")
+    email: Mapped[str | None] = mapped_column(String(255), default="")
     at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 

@@ -508,7 +508,11 @@ def booking_report(bid: int, user: User = Depends(current_user), db: Session = D
 # ---------- Mã hồ sơ ----------
 
 class CodeIn(BaseModel):
-    expires_days: int | None = Field(None, ge=1, le=730)
+    recipient_email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=255)
+    recipient_org: str = Field("", max_length=255)
+    purpose: str = Field("", max_length=300)
+    include_documents: bool = False  # mặc định chỉ chia sẻ bản tóm tắt
+    expires_days: int = Field(30, ge=1, le=180)
     confirm_personal_data: bool  # đã rà các tài liệu có thông tin cá nhân của người lao động
 
 
@@ -521,8 +525,8 @@ def issue_code(aid: int, body: CodeIn, request: Request, user: User = Depends(bu
         raise HTTPException(409, "check_required")
     if a.status in ("deep_running", "awaiting_payment") or (a.progress or {}).get("kind"):
         raise HTTPException(409, "busy")
-    row, code = codes.issue(db, a, body.expires_days)
-    audit(db, request, user, "code_issue", str(row.id), level=row.level)
+    row, code = codes.issue(db, a, body.expires_days, body.recipient_email, body.recipient_org, body.purpose, body.include_documents)
+    audit(db, request, user, "code_issue", str(row.id), level=row.level, recipient=row.recipient_email, documents=row.include_documents)
     db.commit()
     return {**code_out(row), "code": code, "url": f"{settings.web_url}/lookup?code={code}",
             "qr_svg": payments.segno.make(f"{settings.web_url}/lookup?code={code}", error="m").svg_inline(scale=4, dark="#16241C", border=2)}
@@ -546,13 +550,15 @@ def revoke_code(cid: int, request: Request, user: User = Depends(business_user),
 
 
 class ExpiryIn(BaseModel):
-    expires_days: int | None = Field(None, ge=1, le=730)
+    expires_days: int = Field(ge=1, le=180)
 
 
 @router.post("/codes/{cid}/expiry")
 def set_expiry(cid: int, body: ExpiryIn, user: User = Depends(business_user), db: Session = Depends(get_db)):
     row = _own_code(db, user, cid)
-    row.expires_at = now() + timedelta(days=body.expires_days) if body.expires_days else None
+    if row.revoked_at:
+        raise HTTPException(409, "revoked")
+    row.expires_at = now() + timedelta(days=body.expires_days)
     db.commit()
     return code_out(row)
 
@@ -561,7 +567,7 @@ def set_expiry(cid: int, body: ExpiryIn, user: User = Depends(business_user), db
 def code_logs(cid: int, user: User = Depends(business_user), db: Session = Depends(get_db)):
     row = _own_code(db, user, cid)
     logs = db.scalars(select(LookupLog).where(LookupLog.code_id == row.id).order_by(LookupLog.id.desc()).limit(200))
-    return {"integrity": codes.integrity(row), "logs": [{"action": l.action, "ip": l.ip, "at": l.at.isoformat()} for l in logs]}
+    return {"integrity": codes.integrity(row), "logs": [{"action": l.action, "ip": l.ip, "email": l.email or "", "at": l.at.isoformat()} for l in logs]}
 
 
 # ---------- Danh bạ ngân hàng ----------

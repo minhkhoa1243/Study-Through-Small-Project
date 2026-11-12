@@ -28,7 +28,7 @@ def client_for(email: str, role: str | None = None, admin: bool = False) -> Test
     r = c.post("/api/auth/dev-login", json={"email": email, "name": email.split("@")[0], "admin": admin})
     assert r.status_code == 200, r.text
     if role and not r.json()["role"]:
-        body = {"accept_terms": True, "role": role}
+        body = {"accept_terms": True, "role": role, "accept_contractor": True}
         if role == "verifier":
             body |= {"expertise": ["Kiểm toán"], "certificate": "CPA mẫu"}
         assert c.post("/api/me/onboarding", json=body).status_code == 200

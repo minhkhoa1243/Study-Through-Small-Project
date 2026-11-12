@@ -413,7 +413,7 @@ function Verifiers() {
     <Card className="flex flex-col gap-3">
       {data.map((u) => (
         <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 text-[14px] first:border-0 first:pt-0">
-          <div className="flex flex-col"><span className="font-semibold">{u.name} · {u.email}</span><span className="text-muted">{u.expertise.join(", ")} · {u.certificate}</span><span className="text-[13px] text-muted">{u.free_slots} {tr("ngày rảnh sắp tới", "upcoming free days")}</span></div>
+          <div className="flex flex-col"><span className="font-semibold">{u.name} · {u.email}</span><span className="text-muted">{u.expertise.join(", ")} · {u.certificate}</span><span className="text-[13px] text-muted">{u.free_slots} {tr("ngày rảnh sắp tới", "upcoming free days")} · {u.contractor_agreed_at ? tr(`Đã đồng ý hợp đồng cộng tác ${fmtDate(u.contractor_agreed_at)}`, `Contractor agreement accepted ${fmtDate(u.contractor_agreed_at)}`) : tr("Chưa đồng ý hợp đồng cộng tác", "Contractor agreement not accepted")}</span></div>
           <span className="flex items-center gap-2">
             <Badge tone={u.verifier_status === "approved" ? "ok" : u.verifier_status === "pending" ? "warn" : "bad"}>{{ approved: tr("Đã duyệt", "Approved"), pending: tr("Chờ duyệt", "Pending"), rejected: tr("Từ chối", "Rejected") }[u.verifier_status as string]}</Badge>
             {u.verifier_status !== "approved" && <Button className="!min-h-9" onClick={async () => { await api(`/admin/verifiers/${u.id}/status`, { json: { status: "approved" } }); reload(); }}>{tr("Duyệt", "Approve")}</Button>}

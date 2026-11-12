@@ -63,6 +63,11 @@ def snapshot_pdf(snap: dict, manifest: list[dict] | None = None, code: str | Non
         qr = segno.make(url, error="m").svg_inline(scale=3, dark="#16241C", border=1)
         body.append(f"<div class='box row'><div>{qr}</div><div><b>Mã hồ sơ</b><div class='mono'>{e(code)}</div>"
                     f"<div class='note'>Tra cứu tại {e(settings.web_url)}/lookup · Phát hành {e(snap['issued_at'][:16].replace('T', ' '))} UTC</div></div></div>")
+    share = snap.get("share")
+    if share:
+        body.append(f"<p class='note'>Chia sẻ cho: {e(share['recipient_email'])}{(' (' + e(share['recipient_org']) + ')') if share.get('recipient_org') else ''}"
+                    f"{(' · Mục đích: ' + e(share['purpose'])) if share.get('purpose') else ''}. "
+                    f"{'Có kèm tài liệu gốc.' if share.get('include_documents') else 'Doanh nghiệp chỉ chia sẻ bản tóm tắt, không kèm tài liệu gốc.'}</p>")
     body.append(_summary_box(snap.get("summary"), snap.get("level", "self")))
     body.append(f"<p class='note'>{DISCLAIMER}</p>")
     body.append("<h2>Kết quả từng tiêu chí</h2>" + _criteria_table(snap["criteria"]))
@@ -93,6 +98,8 @@ def verification_pdf(report: dict) -> bytes:
     body.append("</table><h2>Cam kết của chuyên viên</h2>")
     body.append(f"<p>{e(report['commitment'])}</p><p>Xác nhận cam kết lúc {e(report['commitment_at'][:16].replace('T', ' '))} UTC. "
                 f"Đã khai báo không có xung đột lợi ích lúc {e(report['conflict_at'][:16].replace('T', ' '))} UTC.</p>")
+    body.append(f"<p class='note'>Thẩm tra do {e(report.get('platform', ''))} cung cấp; chuyên viên thẩm tra là cộng tác viên của nền tảng. "
+                "Biên bản này không phải báo cáo kiểm toán theo Luật Kiểm toán độc lập và không phải chứng nhận ESG có giá trị pháp lý.</p>")
     return render("Biên bản thẩm tra", "".join(body))
 
 
@@ -100,11 +107,13 @@ def receipt_pdf(o: dict) -> bytes:
     service = {"deep_check": "Kiểm tra chuyên sâu (một lần chạy)", "verification": "Thẩm tra bởi chuyên viên"}[o["service"]]
     body = (
         f"<h1>Biên nhận thanh toán</h1><p class='sub'>Mã đơn {e(o['code'])}</p><table>"
+        f"<tr><th>Bên cung cấp dịch vụ</th><td>{e(o['seller']['name'])}{(' · MST ' + e(o['seller']['tax_code'])) if o['seller'].get('tax_code') else ''}</td></tr>"
         f"<tr><th>Dịch vụ</th><td>{service}</td></tr><tr><th>Doanh nghiệp</th><td>{e(o['company'])}</td></tr>"
         f"<tr><th>Số tiền</th><td>{o['amount']:,} đ</td></tr><tr><th>Trạng thái</th><td>{e(o['status'])}</td></tr>"
         f"<tr><th>Thanh toán lúc</th><td>{e((o.get('paid_at') or '')[:16].replace('T', ' '))} UTC</td></tr>"
         f"<tr><th>Mã giao dịch</th><td>{e(o.get('txn_id') or '')}</td></tr>"
         + (f"<tr><th>Đã hoàn</th><td>{o['refund_amount']:,} đ — {e(o.get('refund_note', ''))}</td></tr>" if o.get("refund_amount") else "")
-        + "</table><p class='note'>Biên nhận này xác nhận đã nhận tiền; đây chưa phải hoá đơn giá trị gia tăng.</p>"
+        + "</table><p class='note'>Biên nhận này xác nhận bên cung cấp dịch vụ đã nhận tiền vào tài khoản của mình; đây chưa phải hoá đơn giá trị gia tăng. "
+          "Với dịch vụ thẩm tra, bên cung cấp dịch vụ là nền tảng; chuyên viên thẩm tra là cộng tác viên của nền tảng, không nhận tiền trực tiếp từ doanh nghiệp.</p>"
     )
     return render("Biên nhận", body)

@@ -195,6 +195,7 @@ function Inner() {
               </div>
               {refundTable}
               <Notice tone="warn">{tr("Chuyển tiền trước để giữ lịch. Phần hồ sơ gửi thẩm tra sẽ bị khoá sửa cho tới khi chuyên viên xong.", "Pay first to hold the slot. Items in scope are locked until the verifier finishes.")}</Notice>
+              <p className="m-0 text-[13px] text-muted">{tr("Dịch vụ thẩm tra do nền tảng cung cấp và xuất hoá đơn; chuyên viên là cộng tác viên của nền tảng. Bạn chỉ thanh toán cho nền tảng, không thanh toán cho chuyên viên.", "The verification service is sold and invoiced by the platform; the verifier is the platform's contractor. You pay only the platform, never the verifier.")}</p>
               <div><Button busy={busy === "book"} onClick={book}>{tr("Đặt lịch và thanh toán", "Book and pay")}</Button></div>
             </div>
           )}

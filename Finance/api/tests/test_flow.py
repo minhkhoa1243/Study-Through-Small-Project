@@ -136,7 +136,7 @@ def test_other_accounts_cannot_read():
     for url in ("/api/assessments/1", "/api/documents/1/file", f"/api/orders/{code}", "/api/assessments/1/report.pdf"):
         assert other.get(url).status_code == 404, url
     assert other.post("/api/assessments/1/basic-check").status_code == 404
-    assert other.post("/api/assessments/1/codes", json={"confirm_personal_data": True}).status_code == 404
+    assert other.post("/api/assessments/1/codes", json={"recipient_email": "x@nganhang.example", "confirm_personal_data": True}).status_code == 404
     assert other.delete("/api/documents/1").status_code == 404
     assert other.get("/api/admin/stats").status_code == 403
     assert other.get("/api/verifier/bookings").status_code == 403
@@ -228,34 +228,88 @@ def test_verification_flow_lock_commitment_and_report(sample_files):
     assert S["newv"].get(f"/api/bookings/{bid}/report.pdf").status_code == 404
 
 
-def test_dossier_code_snapshot_lookup_tamper_revoke(sample_files):
+def _open(bank, code, email):
+    """Luồng của người nhận: mã + email -> mã xác thực qua email -> phiên xem."""
+    st = bank.post("/api/public/lookup/start", json={"code": code, "email": email})
+    assert st.status_code == 200, st.text
+    v = bank.post("/api/public/lookup/verify", json={"code": code, "challenge_id": st.json()["challenge_id"], "otp": st.json()["dev_otp"]})
+    assert v.status_code == 200, v.text
+    return v.json()["token"]
+
+
+def test_dossier_code_requires_identified_recipient_and_summary_by_default(sample_files):
     from fastapi.testclient import TestClient
     from app.main import app
 
     c, bank = S["biz"], TestClient(app)
-    assert c.post("/api/assessments/1/codes", json={"confirm_personal_data": False}).status_code == 422
-    issued = c.post("/api/assessments/1/codes", json={"confirm_personal_data": True, "expires_days": 30}).json()
+    assert c.post("/api/assessments/1/codes", json={"recipient_email": "tindung@nganhang.example", "confirm_personal_data": False}).status_code == 422
+    assert c.post("/api/assessments/1/codes", json={"confirm_personal_data": True}).status_code == 422  # bắt buộc chỉ định người nhận
+    assert c.post("/api/assessments/1/codes", json={"recipient_email": "a@b.example", "confirm_personal_data": True, "expires_days": 365}).status_code == 422
+    issued = c.post("/api/assessments/1/codes", json={"recipient_email": "TinDung@NganHang.example", "recipient_org": "Ngân hàng Mẫu A",
+                                                      "purpose": "Hồ sơ vay vốn lưu động xanh", "confirm_personal_data": True}).json()
     code = issued["code"]
     assert code.startswith("ESG-") and len(code) == 33 and issued["level"] == "verified"
+    assert issued["recipient_email"] == "tindung@nganhang.example" and not issued["include_documents"]
     with SessionLocal() as db:
         row = db.get(DossierCode, issued["id"])
         assert code not in json.dumps(row.snapshot) and row.code_hash != code  # chỉ lưu dạng băm của mã
+        assert (row.expires_at - row.created_at).days in (29, 30)  # mặc định 30 ngày
 
-    r = bank.post("/api/public/lookup", json={"code": code.lower().replace("-", " - ")})
-    assert r.status_code == 200, r.text
-    data = r.json()
-    assert data["level"] == "verified" and data["integrity"]["ok"] and not data["newer_version"]
-    assert data["snapshot"]["verification"]["verifier"].startswith("Trần Thị Bình") and len(data["snapshot"]["criteria"]) == 20
+    # Chỉ có mã thì không xem được gì.
+    assert bank.post("/api/public/lookup", json={"code": code, "token": "x" * 20}).status_code == 401
+    assert bank.post("/api/public/lookup/zip", json={"code": code, "token": "x" * 20}).status_code == 401
+    # Email khác người nhận: cùng lỗi với mã sai, không lộ việc mã tồn tại.
+    wrong = bank.post("/api/public/lookup/start", json={"code": code, "email": "nguoi-khac@example.com"})
+    assert wrong.status_code == 404 and wrong.json()["detail"] == "invalid_code"
+    # Mã xác thực sai bị từ chối; đúng thì có phiên xem.
+    st = bank.post("/api/public/lookup/start", json={"code": code.lower(), "email": "tindung@nganhang.example"}).json()
+    assert bank.post("/api/public/lookup/verify", json={"code": code, "challenge_id": st["challenge_id"], "otp": "000000" if st["dev_otp"] != "000000" else "111111"}).status_code == 400
+    token = bank.post("/api/public/lookup/verify", json={"code": code, "challenge_id": st["challenge_id"], "otp": st["dev_otp"]}).json()["token"]
+    assert bank.post("/api/public/lookup/verify", json={"code": code, "challenge_id": st["challenge_id"], "otp": st["dev_otp"]}).status_code == 400  # dùng một lần
+    outbox = sorted((settings.data_dir / "outbox").glob("*.txt"))
+    assert any(st["dev_otp"] in f.read_text(encoding="utf-8") and "tindung@nganhang.example" in f.read_text(encoding="utf-8") for f in outbox[-5:])
+
+    data = bank.post("/api/public/lookup", json={"code": code, "token": token}).json()
+    assert data["level"] == "verified" and data["integrity"]["ok"] and not data["include_documents"]
+    assert data["recipient"]["email"] == "tindung@nganhang.example" and data["snapshot"]["share"]["purpose"] == "Hồ sơ vay vốn lưu động xanh"
     names = [m["name"] for m in data["manifest"]]
-    assert "bien-ban-tham-tra.pdf" in names
-    assert bank.post(f"/api/public/lookup/file?name={names[0]}", json={"code": code}).content[:4] == b"%PDF"
-    assert bank.post("/api/public/lookup/file?name=../esg.db", json={"code": code}).status_code == 404
-    z = zipfile.ZipFile(io.BytesIO(bank.post("/api/public/lookup/zip", json={"code": code}).content))
-    assert "00-tom-tat-ho-so.pdf" in z.namelist() and "bang-ke-ma-bam.sha256" in z.namelist() and len(z.namelist()) == len(names) + 3
+    assert names == ["bien-ban-tham-tra.pdf"]  # mặc định không kèm tài liệu gốc có dữ liệu người lao động
+    assert bank.post("/api/public/lookup/file?name=01-qd-phe-duyet-dtm.pdf", json={"code": code, "token": token}).status_code == 404
+    z = zipfile.ZipFile(io.BytesIO(bank.post("/api/public/lookup/zip", json={"code": code, "token": token}).content))
+    assert sorted(z.namelist()) == ["00-tom-tat-ho-so.pdf", "ban-chup.json", "bang-ke-ma-bam.sha256", "tai-lieu/bien-ban-tham-tra.pdf"]
+    # Phiên của mã này không dùng được cho mã khác.
+    other = c.post("/api/assessments/1/codes", json={"recipient_email": "khac@nganhang.example", "confirm_personal_data": True}).json()
+    assert bank.post("/api/public/lookup", json={"code": other["code"], "token": token}).status_code == 401
+
+    logs = c.get(f"/api/codes/{issued['id']}/logs").json()["logs"]
+    actions = [l["action"] for l in logs]
+    assert {"otp_sent", "verified", "view", "download", "fail"} <= set(actions)
+    assert all(l["email"] == "tindung@nganhang.example" for l in logs if l["action"] in ("view", "download", "verified"))
+    assert any(n["kind"] == "code_viewed" for n in c.get("/api/notifications").json())
+
+    assert c.post(f"/api/codes/{issued['id']}/revoke").status_code == 200
+    assert bank.post("/api/public/lookup", json={"code": code, "token": token}).status_code == 410  # thu hồi thì phiên đang mở cũng hết
+    assert bank.post("/api/public/lookup/start", json={"code": code, "email": "tindung@nganhang.example"}).status_code == 410
+
+
+def test_documents_shared_only_when_chosen_and_tampering_detected():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    c, bank = S["biz"], TestClient(app)
+    issued = c.post("/api/assessments/1/codes", json={"recipient_email": "tindung@nganhang.example", "include_documents": True,
+                                                      "expires_days": 7, "confirm_personal_data": True}).json()
+    code = issued["code"]
+    token = _open(bank, code, "tindung@nganhang.example")
+    data = bank.post("/api/public/lookup", json={"code": code, "token": token}).json()
+    names = [m["name"] for m in data["manifest"]]
+    assert data["include_documents"] and len(names) > 20 and "bien-ban-tham-tra.pdf" in names
+    assert bank.post(f"/api/public/lookup/file?name={names[0]}", json={"code": code, "token": token}).content[:4] == b"%PDF"
+    assert bank.post("/api/public/lookup/file?name=../esg.db", json={"code": code, "token": token}).status_code == 404
 
     # sửa hồ sơ sau khi phát hành: mã cũ vẫn trỏ bản cũ và ghi chú có phiên bản mới hơn
     c.put("/api/assessments/1/metrics", json=[{"key": "electricity", "value": 1200, "unit": "MWh"}])
-    again = bank.post("/api/public/lookup", json={"code": code}).json()
+    again = bank.post("/api/public/lookup", json={"code": code, "token": token}).json()
     assert again["newer_version"] and again["snapshot"] == data["snapshot"]
 
     # sửa một tệp trong bản chụp thì bảng kê mã băm phát hiện
@@ -264,18 +318,26 @@ def test_dossier_code_snapshot_lookup_tamper_revoke(sample_files):
     target = settings.data_dir / folder / names[0]
     target.chmod(0o644)
     target.write_bytes(target.read_bytes() + b" ")
-    bad = bank.post("/api/public/lookup", json={"code": code}).json()["integrity"]
+    bad = bank.post("/api/public/lookup", json={"code": code, "token": token}).json()["integrity"]
     assert not bad["ok"] and bad["tampered_files"] == [names[0]]
 
-    logs = c.get(f"/api/codes/{issued['id']}/logs").json()
-    assert [l["action"] for l in logs["logs"]].count("view") == 3 and any(l["action"] == "download" for l in logs["logs"])
-    assert c.post(f"/api/codes/{issued['id']}/revoke").status_code == 200
-    assert bank.post("/api/public/lookup", json={"code": code}).status_code == 410  # mã đã thu hồi không mở được
     with SessionLocal() as db:
         row = db.get(DossierCode, issued["id"])
-        row.revoked_at, row.expires_at = None, row.created_at - timedelta(days=1)
+        row.expires_at = row.created_at - timedelta(days=1)
         db.commit()
-    assert bank.post("/api/public/lookup", json={"code": code}).json()["detail"] == "expired"
+    assert bank.post("/api/public/lookup", json={"code": code, "token": token}).json()["detail"] == "expired"
+
+
+def test_legacy_code_without_recipient_must_be_reissued():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    issued = S["biz"].post("/api/assessments/1/codes", json={"recipient_email": "cu@nganhang.example", "confirm_personal_data": True}).json()
+    with SessionLocal() as db:
+        db.get(DossierCode, issued["id"]).recipient_email = None
+        db.commit()
+    r = TestClient(app).post("/api/public/lookup/start", json={"code": issued["code"], "email": "cu@nganhang.example"})
+    assert r.status_code == 410 and r.json()["detail"] == "reissue_required"
 
 
 def test_lookup_locks_after_repeated_wrong_codes():
@@ -283,9 +345,30 @@ def test_lookup_locks_after_repeated_wrong_codes():
     from app.main import app
 
     bank = TestClient(app, headers={"x-forwarded-for": "203.0.113.9"})
+    body = {"code": "ESG-AAAAA-BBBBB-CCCCC-DDDDD-EEEEE", "email": "a@b.example"}
     for _ in range(5):
-        assert bank.post("/api/public/lookup", json={"code": "ESG-AAAAA-BBBBB-CCCCC-DDDDD-EEEEE"}).status_code == 404
-    assert bank.post("/api/public/lookup", json={"code": "ESG-AAAAA-BBBBB-CCCCC-DDDDD-EEEEE"}).status_code == 429
+        assert bank.post("/api/public/lookup/start", json=body).status_code == 404
+    assert bank.post("/api/public/lookup/start", json=body).status_code == 429
+
+
+def test_verifier_must_sign_contractor_agreement_and_platform_is_seller():
+    v = client_for("cv-khong-hop-dong@example.com")
+    body = {"accept_terms": True, "role": "verifier", "expertise": ["Môi trường"], "certificate": "Chứng chỉ mẫu"}
+    assert v.post("/api/me/onboarding", json=body).json()["detail"] == "contractor_agreement_required"
+    me = v.post("/api/me/onboarding", json={**body, "accept_contractor": True}).json()
+    assert me["contractor_agreed_at"]
+    with SessionLocal() as db:
+        u = db.query(User).filter(User.email == "cv-khong-hop-dong@example.com").one()
+        u.contractor_agreed_at = None
+        db.commit()
+        uid = u.id
+    assert S["admin"].post(f"/api/admin/verifiers/{uid}/status", json={"status": "approved"}).json()["detail"] == "contractor_agreement_missing"
+    order = S["biz"].get("/api/orders").json()[0]
+    assert order["seller"]["name"]
+    receipt = S["biz"].get(f"/api/orders/{order['code']}/receipt.pdf").content
+    import pymupdf
+    text = "".join(p.get_text() for p in pymupdf.open(stream=receipt, filetype="pdf"))
+    assert "Bên cung cấp dịch vụ" in text and "cộng tác viên của nền tảng" in text
 
 
 def test_assistant_cites_sources_and_refuses_without_basis():

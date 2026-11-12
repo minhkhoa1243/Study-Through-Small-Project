@@ -46,7 +46,7 @@ Phần vào nhanh và đăng nhập bằng email chỉ bật khi chưa đặt `G
 2. Kết quả → **Chạy kiểm tra chuyên sâu** → **Mô phỏng chuyển khoản thành công**: 72 điểm, chưa đủ điều kiện, bắt buộc 9/11, tự nguyện 7/12; giấy phép môi trường hết hạn, bản kiểm kê khí nhà kính là bản quét nên "Cần người xem".
 3. Tải 3 tệp trong `samples/bo-sung/` → chạy lại chuyên sâu: bắt buộc 11/11, 87 điểm, vẫn chưa đủ vì tự nguyện mới đạt 8/12.
 4. **Thẩm tra** → Tìm lịch → Đặt lịch và thanh toán → chuyển sang **Chuyên viên mẫu** → khai báo xung đột lợi ích → kết luận từng mục → ký biên bản kèm cam kết.
-5. Về doanh nghiệp → **Mã hồ sơ** → phát hành → mở trang tra cứu `/lookup` như ngân hàng: xem, tải cả bộ `.zip` kèm bảng kê mã băm.
+5. Về doanh nghiệp → **Mã hồ sơ** → nhập email người nhận → phát hành → mở trang tra cứu `/lookup` như ngân hàng: nhập mã và đúng email đó, nhập mã xác thực (ở chế độ chạy thử, mã hiện ngay trên trang và có trong `api/data/outbox/`), rồi xem và tải bộ `.zip` kèm bảng kê mã băm. Mặc định chỉ có bản tóm tắt; tài liệu gốc chỉ kèm khi doanh nghiệp chọn.
 6. Chuyển sang **Quản trị** → dashboard có số liệu của các bước trên.
 
 ## Kiểm thử
@@ -55,7 +55,7 @@ Phần vào nhanh và đăng nhập bằng email chỉ bật khi chưa đặt `G
 cd api && .venv/bin/python -m pytest -q
 ```
 
-28 kiểm thử đi trọn luồng A đến H phía máy chủ: công thức điểm và ngưỡng, quy tắc kết luận, thanh toán (chữ ký sai, số tiền sai, thông báo trùng), hoàn phí theo mốc ngày, phân quyền giữa các tài khoản, khoá sửa khi thẩm tra, mã hồ sơ (sai nhiều lần, hết hạn, thu hồi, sửa tệp trong bản chụp), trợ lý (kèm nguồn, từ chối khi không có căn cứ).
+32 kiểm thử đi trọn luồng A đến H phía máy chủ: công thức điểm và ngưỡng, quy tắc kết luận, thanh toán (chữ ký sai, số tiền sai, thông báo trùng), hoàn phí theo mốc ngày, phân quyền giữa các tài khoản, khoá sửa khi thẩm tra, mã hồ sơ (người nhận phải xác thực qua email, mặc định chỉ bản tóm tắt, sai nhiều lần, hết hạn, thu hồi, sửa tệp trong bản chụp), chuyên viên phải đồng ý hợp đồng cộng tác, trợ lý (kèm nguồn, từ chối khi không có căn cứ).
 
 ## Phần đang là mô phỏng hoặc dữ liệu mẫu
 
@@ -66,7 +66,8 @@ cd api && .venv/bin/python -m pytest -q
 | Thanh toán | Cổng mô phỏng, webhook có chữ ký HMAC | Viết `parse_webhook()` cho payOS hoặc SePay, đặt `PAYMENT_PROVIDER` |
 | AI chấm | Quy tắc từ khoá, trích xuất trường và kiểm tra chéo bằng mã | Thêm OCR cho bản quét; lớp `app/llm.py` để gắn mô hình |
 | Trợ lý | Tìm theo BM25 trên kho tri thức, trả lời bằng trích đoạn kèm nguồn | `LLM_PROVIDER` để mô hình viết câu trả lời; pgvector khi kho lớn |
-| Email | Ghi vào `api/data/outbox/` | Đặt `SMTP_HOST` và tài khoản |
+| Email (gồm mã xác thực cho người nhận hồ sơ) | Ghi vào `api/data/outbox/`; mã xác thực còn hiện trên trang tra cứu | Đặt `SMTP_HOST` và tài khoản; khi tắt chế độ chạy thử, mã chỉ gửi qua email |
+| Bên bán dịch vụ | Tên pháp nhân mẫu | Đặt `PLATFORM_LEGAL_NAME`, `PLATFORM_TAX_CODE`: in trên biên nhận và biên bản thẩm tra |
 | Bộ tiêu chí | 35 tiêu chí mẫu dựng từ ví dụ trong Đặc tả | Nhập Phụ lục VI chính thức qua Quản trị → Bộ tiêu chí → CSV |
 | Danh bạ ngân hàng | 4 ngân hàng hư cấu | Quản trị nhập thông tin đã công bố |
 | Mức phí, tỷ lệ hoàn sớm | 500.000 đ, 5 và 12 triệu đ, 80% | Quản trị → Phí và trọng số |

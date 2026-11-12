@@ -86,7 +86,7 @@ KNOWLEDGE = [
         ("Tải tài liệu", "Định dạng nhận: PDF, JPG, PNG, DOCX, XLSX, ZIP; tối đa 50 MB mỗi tệp và 500 MB mỗi đợt. Nên dùng PDF có lớp chữ; ảnh và bản quét chưa có lớp chữ sẽ được ghi Cần người xem. Tải bản mới trùng tên sẽ thay bản cũ, bản cũ vẫn được giữ. Số liệu định lượng không có chứng từ mang nhãn Tự khai."),
         ("Thẩm tra bởi chuyên viên", "Doanh nghiệp đặt lịch, chọn phạm vi (toàn bộ hồ sơ hoặc chỉ các mục Tự khai) và hình thức (trên hồ sơ hoặc tại cơ sở). Lịch chỉ được giữ sau khi thanh toán. Phần hồ sơ đã gửi thẩm tra bị khoá sửa. Chuyên viên cho mỗi mục một kết quả: Xác nhận, Yêu cầu bổ sung hoặc Không xác nhận, rồi xác nhận bản cam kết và ký biên bản."),
         ("Hoàn phí khi huỷ lịch", "Huỷ lịch thẩm tra trong 2 ngày trước ngày hẹn thì không hoàn phí; huỷ trước ngày hẹn từ trên 2 đến 7 ngày hoàn 50%; huỷ sớm hơn 7 ngày hoàn mức cao hơn 50% theo cấu hình hiện hành. Nếu chuyên viên huỷ hoặc trễ hẹn, doanh nghiệp được hoàn đủ hoặc xếp lịch mới."),
-        ("Mã hồ sơ", "Mã hồ sơ trỏ tới một bản chụp không sửa được của hồ sơ. Ngân hàng dán mã ở trang tra cứu là xem và tải được đầy đủ bộ hồ sơ, không cần tài khoản. Mã phát hành khi chưa thẩm tra vẫn dùng được nhưng ghi rõ mức xác thực. Doanh nghiệp đặt hạn hiệu lực, thu hồi mã và xem lịch sử tra cứu. Sửa hồ sơ sau khi phát hành thì mã cũ vẫn trỏ bản cũ; cần phát hành mã mới."),
+        ("Mã hồ sơ", "Mã hồ sơ trỏ tới một bản chụp không sửa được của hồ sơ và dành cho đúng một người nhận do doanh nghiệp chỉ định. Người nhận nhập mã cùng email của mình, rồi nhập mã xác thực gửi tới email đó mới xem được; mặc định chỉ thấy bản tóm tắt, tài liệu gốc chỉ có khi doanh nghiệp chọn kèm. Mã phát hành khi chưa thẩm tra vẫn dùng được nhưng ghi rõ mức xác thực. Hạn tối đa 180 ngày; doanh nghiệp thu hồi mã và xem lịch sử tra cứu bất cứ lúc nào. Sửa hồ sơ sau khi phát hành thì mã cũ vẫn trỏ bản cũ; cần phát hành mã mới."),
     ]),
     ("Platform guide and ESG framework summary", "Platform", "platform", "en", None, [
         ("Eligibility rule", "A dossier is Eligible under the Vietnamese ESG framework (Decision 46/2026/QD-TTg, Appendix VI) when all three hold: every applicable mandatory criterion is met; the number of voluntary criteria met is at least the threshold for the company size; and the selected voluntary criteria cover all three groups E, S and G. " + NOTE_EN),
@@ -94,7 +94,7 @@ KNOWLEDGE = [
         ("Score", "How the score is calculated: the score runs from 0 to 100 and measures readiness. Total score = 60 × (mandatory met / mandatory applicable) + 40 × (voluntary met / size threshold, capped at 1). A high score never offsets a failed mandatory criterion. Scores exist only after the paid deep check."),
         ("Verification levels", "Verification level is separate from the score. Self-declared: entered by the company without documents. Automatically cross-checked: documents were read by the system and matched. Verifier-confirmed: a verifier checked and signed the report. The dossier level is the lowest level among mandatory criteria."),
         ("Basic and deep check", "The basic check is free and unlimited: it only says whether each criterion has documents. The deep check is paid per run: the system reads documents, matches every criterion, and returns a score, conclusion, reasons and next steps."),
-        ("Dossier code", "A dossier code points to a frozen, read-only snapshot. A bank pastes the code on the lookup page to view and download the full dossier without an account. The company can set an expiry, revoke the code and see the lookup history."),
+        ("Dossier code", "A dossier code points to a frozen, read-only snapshot and is issued to one recipient named by the company. The recipient enters the code and their email, then a verification code sent to that email; by default they see only the summary, and original documents only if the company chose to include them. Codes last at most 180 days; the company can revoke a code and see its lookup history at any time."),
         ("Cancellation refunds", "Cancelling a verification within 2 days of the appointment is not refunded; more than 2 and up to 7 days before, 50% is refunded; earlier than 7 days, a higher rate applies as configured."),
     ]),
 ]
@@ -105,6 +105,14 @@ BANKS = [
     ("Ngân hàng Mẫu C", "Tài trợ xuất khẩu cho doanh nghiệp có kiểm kê khí nhà kính", "trade_finance", "Doanh nghiệp xuất khẩu", "Dữ liệu minh hoạ: có báo cáo kiểm kê khí nhà kính của năm gần nhất.", ["manufacturing", "agriculture", "logistics"], ["medium", "large"], 130),
     ("Ngân hàng Mẫu D", "Vay ưu đãi cho hộ kinh doanh chuyển đổi xanh", "loan", "Hộ kinh doanh, doanh nghiệp siêu nhỏ", "Dữ liệu minh hoạ: đáp ứng tiêu chí bắt buộc theo khung ESG.", [], ["household", "micro"], 10),
 ]
+
+
+def _refresh_knowledge(db: Session) -> None:
+    """Cập nhật các đoạn tri thức có sẵn khi nội dung hướng dẫn đổi (kho đã nạp từ trước)."""
+    wanted = {ref: text for _, _, _, _, _, chunks in KNOWLEDGE for ref, text in chunks}
+    for ch in db.scalars(select(KChunk).where(KChunk.ref.in_(["Mã hồ sơ", "Dossier code"]))):
+        if wanted.get(ch.ref) and ch.text != wanted[ch.ref]:
+            ch.text = wanted[ch.ref]
 
 
 def seed(db: Session, demo: bool = True) -> None:
@@ -118,13 +126,15 @@ def seed(db: Session, demo: bool = True) -> None:
     if not db.scalar(select(KDoc.id).limit(1)):
         for title, issuer, grp, lang, eff, chunks in KNOWLEDGE:
             db.add(KDoc(title=title, issuer=issuer, grp=grp, lang=lang, effective=eff, chunks=[KChunk(ref=r, text=t) for r, t in chunks]))
+    _refresh_knowledge(db)
     if not db.scalar(select(Bank.id).limit(1)):
         for bank, product, ptype, target, cond, inds, sizes, age in BANKS:
             db.add(Bank(bank=bank, product=product, product_type=ptype, target=target, conditions=cond, industries=inds, sizes=sizes,
                         source="Dữ liệu mẫu của nền tảng", reviewed_at=date.today() - timedelta(days=age), sample=True))
     if demo and not db.scalar(select(User.id).where(User.role == "verifier").limit(1)):
         u = User(email="chuyenvien@example.com", name="Trần Thị Bình (mẫu)", role="verifier", verifier_status="approved",
-                 expertise=["Kiểm toán", "Môi trường"], certificate="Tài khoản mẫu để chạy thử luồng thẩm tra.", terms_at=now())
+                 expertise=["Kế toán – tài chính", "Môi trường"], certificate="Tài khoản mẫu để chạy thử luồng thẩm tra.", terms_at=now(),
+                 contractor_agreed_at=now())
         db.add(u)
         db.flush()
         d, added = date.today(), 0
@@ -155,7 +165,8 @@ def demo_user(db: Session, role: str) -> User:
     u.role, u.terms_at = role, u.terms_at or now()
     if role == "verifier":
         u.verifier_status = "approved"
-        u.expertise = u.expertise or ["Kiểm toán", "Môi trường"]
+        u.expertise = [x for x in (u.expertise or []) if x != "Kiểm toán"] or ["Kế toán – tài chính", "Môi trường"]
+        u.contractor_agreed_at = u.contractor_agreed_at or now()
         u.certificate = u.certificate or "Tài khoản mẫu để chạy thử luồng thẩm tra."
     db.flush()
     if role == "business":

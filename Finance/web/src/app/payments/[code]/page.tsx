@@ -57,6 +57,8 @@ function Inner() {
             <OrderStatus status={o.status} />
           </div>
           <span className="text-[30px] font-bold">{money(o.amount)}</span>
+          <p className="m-0 text-[14px]">{tr("Bên cung cấp dịch vụ và xuất hoá đơn", "Service provider and invoice issuer")}: <b>{o.seller.name}</b>{o.seller.tax_code ? ` · ${tr("MST", "Tax code")} ${o.seller.tax_code}` : ""}</p>
+          {!deep && <p className="m-0 text-[13px] text-muted">{tr("Chuyên viên thẩm tra là cộng tác viên của nền tảng và được nền tảng trả thù lao. Bạn không thanh toán trực tiếp cho chuyên viên.", "The verifier is the platform's contractor and is paid by the platform. You never pay the verifier directly.")}</p>}
           <div>
             <p className="m-0 mb-2 text-[14px] font-semibold">{tr("Bạn nhận được", "You get")}</p>
             <ul className="m-0 flex flex-col gap-1 pl-5 text-[14px]">{gets.map((g) => <li key={g}>{g}</li>)}</ul>

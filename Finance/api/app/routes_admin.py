@@ -330,6 +330,8 @@ def verifier_status(uid: int, body: StatusIn, request: Request, user: User = Dep
     u = db.get(User, uid)
     if not u or u.role != "verifier" or body.status not in ("approved", "rejected", "pending"):
         raise HTTPException(404, "not_found")
+    if body.status == "approved" and not u.contractor_agreed_at:
+        raise HTTPException(409, "contractor_agreement_missing")
     u.verifier_status = body.status
     if body.status == "approved":
         notify(db, u, "verifier_approved", L("Tài khoản chuyên viên đã được duyệt", "Your verifier account was approved"),

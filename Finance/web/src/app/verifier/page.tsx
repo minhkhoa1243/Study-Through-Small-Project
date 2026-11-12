@@ -46,6 +46,7 @@ function Inner() {
   return (
     <>
       <PageHeader title={tr("Hồ sơ được giao", "Assigned dossiers")} sub={`${me!.user.name} · ${me!.user.expertise.join(", ")}`} />
+      <Notice>{tr("Bạn thẩm tra với tư cách cộng tác viên của nền tảng. Doanh nghiệp thanh toán cho nền tảng; thù lao của bạn do nền tảng trả theo hợp đồng cộng tác, không thu trực tiếp từ doanh nghiệp.", "You verify as the platform's contractor. Companies pay the platform; you are paid by the platform under your contractor agreement, never directly by the company.")}</Notice>
       {!approved ? (
         <Notice tone="warn" title={me!.user.verifier_status === "rejected" ? tr("Tài khoản chưa được duyệt", "Account not approved") : tr("Đang chờ quản trị duyệt", "Waiting for administrator approval")}>
           {tr("Bạn chưa nhận được hồ sơ cho tới khi quản trị kiểm tra chuyên môn và chứng chỉ. Trong lúc chờ, bạn có thể khai lịch rảnh bên dưới.", "You won't receive dossiers until an administrator checks your expertise and certificates. Meanwhile you can set your availability below.")}

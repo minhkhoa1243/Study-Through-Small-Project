@@ -40,6 +40,9 @@ class Settings:
     bank_account = os.getenv("BANK_ACCOUNT", "0000000000")
     bank_name = os.getenv("BANK_NAME", "Ngân hàng mẫu")
     bank_holder = os.getenv("BANK_HOLDER", "CONG TY NEN TANG ESG")
+    # Bên bán (seller of record) của mọi dịch vụ, kể cả thẩm tra: nhận tiền vào tài khoản của mình và xuất hoá đơn.
+    platform_legal_name = os.getenv("PLATFORM_LEGAL_NAME", "Pháp nhân vận hành nền tảng (chưa cấu hình PLATFORM_LEGAL_NAME)")
+    platform_tax_code = os.getenv("PLATFORM_TAX_CODE", "")
 
     llm_provider = os.getenv("LLM_PROVIDER", "anthropic" if os.getenv("ANTHROPIC_API_KEY") else "rules")
     llm_model = os.getenv("LLM_MODEL", "claude-sonnet-5-5")
