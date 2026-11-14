@@ -1,0 +1,60 @@
+# CI cho GLP (thư mục Finance). Render chỉ deploy khi các job này pass (Auto-Deploy: After CI Checks Pass).
+name: GLP CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: glp-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Finance/glp/api
+    steps:
+      - uses: actions/checkout@v4
+      - name: Thư viện cho WeasyPrint (PDF)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.5"
+      - run: uv sync --frozen --python 3.12
+      - run: uv run --frozen python -m pytest -q
+
+  web:
+    name: Web typecheck + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Finance/glp/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Finance/glp/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit -p .
+      - run: npx next build
+        env:
+          STATIC_EXPORT: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  docker:
+    name: Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t glp-app:ci Finance
+      - name: Container khởi động và trả health
+        run: |
+          docker run -d --name glp -p 8000:8000 glp-app:ci
+          for i in $(seq 1 30); do curl -sf localhost:8000/api/v1/health && exit 0; sleep 2; done
+          docker logs glp; exit 1

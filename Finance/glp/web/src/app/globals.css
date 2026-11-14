@@ -5,6 +5,13 @@
    Màu gốc dùng cho mảng màu, biểu đồ, điểm nhấn; chữ và nút dùng sắc đậm cùng tông để đạt tương phản WCAG AA. */
 @theme inline {
   --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Không dùng "inline" cho màu: tiện ích Tailwind trỏ tới biến CSS, nên giao diện tối chỉ cần đổi biến. */
+@theme {
+  --color-surface: #ffffff;
+  --color-ok-line: #b6dfcb;
+  --color-warn-line: #ecd9a8;
   --color-lime: #a8cb74;
   --color-lime-soft: #eef5e3;
   --color-leaf: #3caf85;
@@ -29,11 +36,39 @@
   --color-bad-line: #ecc2bb;
 }
 
+/* Giao diện tối. Chữ trên nền tối đạt WCAG AA; nút xanh giữ sắc đậm để chữ trắng vẫn đủ tương phản. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #16242a;
+  --color-page: #0e171b;
+  --color-line: #2a3b42;
+  --color-ink: #e3ecee;
+  --color-muted: #9fb2b8;
+  --color-navy: #0a252d;
+  --color-navy-2: #12404b;
+  --color-navy-line: #1d5260;
+  --color-bar: #2c6474;
+  --color-brand-soft: #163a2f;
+  --color-teal-soft: #123845;
+  --color-teal-dark: #7fd0e4;
+  --color-lime-soft: #26361a;
+  --color-warn: #f0c46a;
+  --color-warn-soft: #3a2f14;
+  --color-warn-line: #5e4b1d;
+  --color-bad: #ff9c8f;
+  --color-bad-soft: #3e1e1a;
+  --color-bad-line: #6e3129;
+  --color-ok-line: #2b5c48;
+}
+/* Xanh thương hiệu khi làm màu chữ trên nền tối thì sáng hơn; nền nút vẫn dùng sắc đậm. */
+:root[data-theme="dark"] :is(.text-brand, .text-brand-dark) { color: #7fd8b1; }
+:root[data-theme="dark"] { --color-link: #7fd8b1; --color-link-hover: #a6e6c8; }
+
 @layer base {
   html { font-size: 15px; }
   body { background: var(--color-page); color: var(--color-ink); font-family: var(--font-sans); }
-  a { color: var(--color-brand); }
-  a:hover { color: var(--color-brand-dark); }
+  a { color: var(--color-link, var(--color-brand)); }
+  a:hover { color: var(--color-link-hover, var(--color-brand-dark)); }
   :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 6px; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: 0.55; }

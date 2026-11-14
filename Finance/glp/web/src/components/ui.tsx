@@ -11,9 +11,9 @@ type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "pri
 export function Button({ variant = "primary", busy, className, children, disabled, ...rest }: BtnProps) {
   const styles = {
     primary: "bg-brand text-white hover:bg-brand-dark border border-brand",
-    secondary: "bg-white text-ink border border-line hover:border-brand",
+    secondary: "bg-surface text-ink border border-line hover:border-brand",
     ghost: "bg-transparent text-brand border border-transparent hover:bg-brand-soft",
-    danger: "bg-white text-bad border border-bad-line hover:bg-bad-soft",
+    danger: "bg-surface text-bad border border-bad-line hover:bg-bad-soft",
   }[variant];
   return (
     <button
@@ -29,7 +29,7 @@ export function Button({ variant = "primary", busy, className, children, disable
 }
 
 export function LinkButton({ href, variant = "primary", className, children }: { href: string; variant?: "primary" | "secondary"; className?: string; children: React.ReactNode }) {
-  const styles = variant === "primary" ? "bg-brand !text-white hover:bg-brand-dark" : "bg-white !text-ink border border-line hover:border-brand";
+  const styles = variant === "primary" ? "bg-brand !text-white hover:bg-brand-dark" : "bg-surface !text-ink border border-line hover:border-brand";
   return (
     <Link href={href} className={cx("inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-4 text-[15px] font-semibold no-underline", styles, className)}>
       {children}
@@ -39,7 +39,7 @@ export function LinkButton({ href, variant = "primary", className, children }: {
 
 export function Card({ className, children, ...rest }: React.HTMLAttributes<HTMLElement> & { as?: string }) {
   return (
-    <section {...rest} className={cx("min-w-0 rounded-[14px] border border-line bg-white p-6", className)}>
+    <section {...rest} className={cx("min-w-0 rounded-[14px] border border-line bg-surface p-6", className)}>
       {children}
     </section>
   );
@@ -179,14 +179,14 @@ export function Field({ label, hint, children, error }: { label: string; hint?: 
   );
 }
 
-export const inputCls = "min-h-11 w-full rounded-[10px] border border-line bg-white px-3 text-[15px] text-ink focus:border-brand focus:outline-none";
+export const inputCls = "min-h-11 w-full rounded-[10px] border border-line bg-surface px-3 text-[15px] text-ink focus:border-brand focus:outline-none";
 
 export function Notice({ tone = "info", children, title }: { tone?: "info" | "warn" | "bad" | "ok"; children: React.ReactNode; title?: string }) {
   const s = {
-    info: "bg-white border-line",
-    warn: "bg-warn-soft border-[#ecd9a8] text-ink",
+    info: "bg-surface border-line",
+    warn: "bg-warn-soft border-warn-line text-ink",
     bad: "bg-bad-soft border-bad-line text-ink",
-    ok: "bg-brand-soft border-[#b6dfcb] text-ink",
+    ok: "bg-brand-soft border-ok-line text-ink",
   }[tone];
   return (
     <div role={tone === "bad" ? "alert" : "status"} className={cx("rounded-[12px] border px-4 py-3 text-[14px] leading-relaxed", s)}>
@@ -230,12 +230,12 @@ export function Abbr({ t, title }: { t: string; title: string }) {
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal aria-label={title} className={cx("max-h-[90vh] w-full overflow-auto rounded-[16px] bg-white p-6 shadow-xl", wide ? "max-w-3xl" : "max-w-lg")}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal aria-label={title} className={cx("max-h-[90vh] w-full overflow-auto rounded-[16px] bg-surface p-6 shadow-xl", wide ? "max-w-3xl" : "max-w-lg")}
         onKeyDown={(e) => e.key === "Escape" && onClose()}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="m-0 text-[20px] font-bold">{title}</h2>
-          <button aria-label="Đóng" onClick={onClose} className="rounded-md p-1 text-muted hover:text-ink">
+          <button aria-label="Close" onClick={onClose} className="rounded-md p-1 text-muted hover:text-ink">
             <Icon name="x" size={18} />
           </button>
         </div>
@@ -296,7 +296,7 @@ export function Logo({ size = 32, inverted }: { size?: number; inverted?: boolea
 export function LangSwitch({ className }: { className?: string }) {
   const { lang, setLang } = useI18n();
   return (
-    <div role="group" aria-label="Ngôn ngữ / Language" className={cx("inline-flex rounded-full border border-line bg-white p-0.5 text-[13px] font-semibold", className)}>
+    <div role="group" aria-label="Ngôn ngữ / Language" className={cx("inline-flex rounded-full border border-line bg-surface p-0.5 text-[13px] font-semibold", className)}>
       {(["vi", "en"] as const).map((l) => (
         <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)} className={cx("rounded-full px-3 py-1.5", lang === l ? "bg-brand text-white" : "text-ink")}>
           {l === "vi" ? "Tiếng Việt" : "English"}
@@ -307,7 +307,7 @@ export function LangSwitch({ className }: { className?: string }) {
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="m-0 rounded-[12px] border border-dashed border-line bg-white px-4 py-8 text-center text-[15px] text-muted">{children}</p>;
+  return <p className="m-0 rounded-[12px] border border-dashed border-line bg-surface px-4 py-8 text-center text-[15px] text-muted">{children}</p>;
 }
 
 export function GainChip({ gain }: { gain: number }) {
