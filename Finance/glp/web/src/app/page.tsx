@@ -61,7 +61,7 @@ function Onboarding({ counts }: { counts: any }) {
     }
   }
   const steps = [
-    ["upload", "Nhập dữ liệu", "Đội xe, chuyến, vận đơn, nhiên liệu và điện sạc theo 5 template CSV/XLSX."],
+    ["upload", "Nhập dữ liệu", "Đội xe, chuyến, vận đơn, nhiên liệu, điện sạc, GPS và thuê ngoài theo 7 template CSV/XLSX."],
     ["shield", "Chấm chất lượng", "Đối soát, xử lý ngoại lệ có lý do, Data Quality Index 0–100."],
     ["report", "Tính và báo cáo", "Phát thải GLEC/ISO 14083 trên snapshot đóng băng, báo cáo có phiên bản."],
     ["bank", "Hồ sơ tài trợ xanh", "Kịch bản thay xe điện và Readiness Pack 8 phần kèm mã băm."],
