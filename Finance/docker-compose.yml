@@ -1,0 +1,14 @@
+# docker compose up -d --build   ->  http://localhost:8080
+services:
+  glp:
+    build: .
+    image: glp-app:latest
+    ports: ["8080:8000"]
+    volumes: [glp-data:/data]
+    environment:
+      # SHA-256 của mã Admin cho tester (xem README). Để trống thì không vào được vai trò Quản trị hệ số.
+      TESTER_ADMIN_CODE_SHA256: ${TESTER_ADMIN_CODE_SHA256:-}
+      TESTER_LOGIN: ${TESTER_LOGIN:-1}
+    restart: unless-stopped
+volumes:
+  glp-data:

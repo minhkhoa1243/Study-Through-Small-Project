@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/out
+**/*.tsbuildinfo
+**/.venv
+**/data
+**/__pycache__
+**/.pytest_cache
+**/.hypothesis
+**/.env
+esg-legacy
+graphify-out
+.git
