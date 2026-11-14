@@ -6,7 +6,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
-  title: "GLP · LogisTrust",
+  title: "GLP",
   description: "Nhập dữ liệu đội xe, đo phát thải theo GLEC/ISO 14083, chấm chất lượng dữ liệu và hoàn thiện hồ sơ tài trợ đội xe xanh",
 };
 

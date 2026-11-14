@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Bảng màu theo thiết kế GLP / LogisTrust: thanh bên navy, nền xám xanh nhạt, nhấn xanh lá. */
+/* Bảng màu theo thiết kế GLP: thanh bên navy, nền xám xanh nhạt, nhấn xanh lá. */
 /* Bảng màu: xanh chanh #a8cb74 · xanh lá #3caf85 · xanh ngọc #1b9ab6, nền #f2f2f2.
    Màu gốc dùng cho mảng màu, biểu đồ, điểm nhấn; chữ và nút dùng sắc đậm cùng tông để đạt tương phản WCAG AA. */
 @theme inline {

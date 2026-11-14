@@ -125,10 +125,10 @@ export function Shell({ title, eyebrow, sub, actions, children, needsPeriod, met
 function SideContent({ compact, path, orgName }: { compact: boolean; path: string; orgName?: string }) {
   return (
     <>
-      <Link href="/" title="GLP · LogisTrust" className={cx("block shrink-0 pb-4 pt-5 text-white no-underline hover:text-white", compact ? "px-0" : "px-5")}>
+      <Link href="/" title="GLP" className={cx("block shrink-0 pb-4 pt-5 text-white no-underline hover:text-white", compact ? "px-0" : "px-5")}>
         <span className={cx("flex items-center gap-2.5", compact && "justify-center")}>
           <span aria-hidden className="flex flex-col gap-[3px]"><i className="block h-[6px] w-5 rounded-[2px] bg-lime" /><i className="block h-[6px] w-5 rounded-[2px] bg-leaf" /><i className="block h-[6px] w-5 rounded-[2px] bg-teal" /></span>
-          {compact ? <span className="sr-only">GLP</span> : <span className="flex items-baseline gap-1.5 whitespace-nowrap"><b className="text-[24px] tracking-tight">GLP</b><span className="text-[14px] text-white/80">/ LogisTrust</span></span>}
+          {compact ? <span className="sr-only">GLP</span> : <b className="whitespace-nowrap text-[24px] tracking-tight">GLP</b>}
         </span>
         {!compact && <span className="mt-1 block whitespace-nowrap text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white/60">Green Logistics Platform</span>}
       </Link>
