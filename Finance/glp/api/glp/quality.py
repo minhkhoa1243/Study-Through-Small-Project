@@ -133,7 +133,7 @@ def analyze(db: Session, org: Organization, period: str, sync: bool = True) -> d
     for s in shipments:
         if s.cargo_type and any(k in s.cargo_type.lower() for k in SPECIAL_CARGO):
             exc("SPECIAL_CARGO", s.waybill_ref, f"Vận đơn {s.waybill_ref}",
-                f"Khai báo hàng đặc thù ({s.cargo_type}): ngoài phạm vi MVP, cần rà soát pháp lý. Phát thải vẫn được tính, GLP không đưa hướng dẫn vận hành.", ["ACCEPT"])
+                f"Khai báo hàng đặc thù ({s.cargo_type}): ngoài phạm vi MVP, cần rà soát pháp lý. Phát thải vẫn được tính, LogisTrust không đưa hướng dẫn vận hành.", ["ACCEPT"])
 
     # Đối soát km khai báo với GPS (chỉ xe có dữ liệu GPS trong kỳ)
     for vid, g in gps.items():

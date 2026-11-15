@@ -19,7 +19,7 @@ from .models import CalculationRun, ImportJob, Organization, Report, Vehicle, no
 from .quality import BANDS_VERSION, analyze, valid_factor
 
 BOUNDARY = "ROAD_FREIGHT_WTW"
-DISCLAIMER = ("Báo cáo do doanh nghiệp tự lập bằng công cụ GLP theo phương pháp tham chiếu GLEC Framework v3.3 và ISO 14083:2023. "
+DISCLAIMER = ("Báo cáo do doanh nghiệp tự lập bằng công cụ LogisTrust theo phương pháp tham chiếu GLEC Framework v3.3 và ISO 14083:2023. "
               "Không do bên thứ ba kiểm định, không xác nhận tuân thủ pháp luật, không phải kết luận tín dụng hay phê duyệt vay. "
               "DQI là chỉ số nội bộ về chất lượng dữ liệu, không phải điểm GLEC, điểm ESG hay xếp hạng tín dụng.")
 TEST_LABEL = "HỆ SỐ TEST / ILLUSTRATIVE ONLY — không dùng cho báo cáo phát hành"
@@ -297,12 +297,12 @@ def improvement_plan(run: CalculationRun) -> list[dict]:
 
 GREEN_MAPPING = """# Đối chiếu loại hình dự án xanh (chỉ chuẩn bị dữ liệu)
 
-GLP không xác nhận dự án xanh và không kết luận về khả năng vay. Ngân hàng và cơ quan, tổ chức có thẩm quyền tự xác nhận.
+LogisTrust không xác nhận dự án xanh và không kết luận về khả năng vay. Ngân hàng và cơ quan, tổ chức có thẩm quyền tự xác nhận.
 
 | Văn bản | Nội dung tham chiếu | Dữ liệu trong gói này |
 | --- | --- | --- |
 | QĐ 46/2026/QĐ-TTg, Phụ lục I, Mục B | Phương tiện phát thải thấp/không phát thải; hạ tầng năng lượng; dịch vụ sạc | Danh mục xe, baseline phát thải, kết quả kịch bản thay xe, kế hoạch đầu tư |
-| QĐ 21/2025/QĐ-TTg | Xác nhận dự án thuộc danh mục phân loại xanh do tổ chức độc lập thực hiện | Không có: GLP không xác nhận |
+| QĐ 21/2025/QĐ-TTg | Xác nhận dự án thuộc danh mục phân loại xanh do tổ chức độc lập thực hiện | Không có: LogisTrust không xác nhận |
 | TT 17/2022/TT-NHNN (sửa bởi TT 35/2026) | Thông tin rủi ro môi trường ngân hàng thu thập khi cấp tín dụng | Baseline phát thải, phương pháp, DQI, chứng từ nguồn |
 
 Nguồn: đặc tả GLP v1.1 (G2). Các văn bản QĐ 46/2026, QĐ 21/2025, TT 35/2026 cần đối chiếu bản Công báo.

@@ -34,8 +34,8 @@ export default function ReadinessPage() {
   const { tr } = useI18n();
   return (
     <Shell eyebrow={tr("Bước 4 · Hồ sơ tài trợ", "Step 4 · Financing dossier")} title={tr("Tài trợ đội xe xanh", "Green fleet financing")}
-      sub={tr("Fleet Scenario Simulator và Green Fleet Financing Readiness Pack. GLP chỉ chuẩn bị dữ liệu; ngân hàng và cơ quan có thẩm quyền tự xác nhận dự án xanh và quyết định cho vay.",
-        "Fleet Scenario Simulator and Green Fleet Financing Readiness Pack. GLP only prepares the data; banks and competent authorities confirm green eligibility and make lending decisions.")}>
+      sub={tr("Fleet Scenario Simulator và Green Fleet Financing Readiness Pack. LogisTrust chỉ chuẩn bị dữ liệu; ngân hàng và cơ quan có thẩm quyền tự xác nhận dự án xanh và quyết định cho vay.",
+        "Fleet Scenario Simulator and Green Fleet Financing Readiness Pack. LogisTrust only prepares the data; banks and competent authorities confirm green eligibility and make lending decisions.")}>
       <Inner />
     </Shell>
   );

@@ -42,8 +42,8 @@ export function ChatThread({ full }: { full?: boolean }) {
     <div className={cx("flex min-h-0 flex-col", full ? "h-full" : "h-[min(540px,70vh)]")}>
       <p className="m-0 border-b border-line bg-warn-soft px-4 py-2 text-[13px]">
         <b>{tr("Bạn đang hỏi trợ lý AI.", "You are asking an AI assistant.")}</b>{" "}
-        {tr("Câu trả lời là trích đoạn từ tài liệu công khai của GLP, có nguồn; không dùng dữ liệu doanh nghiệp, không phải tư vấn pháp lý.",
-          "Answers are cited excerpts from GLP's public documents; company data is not used, and this is not legal advice.")}
+        {tr("Câu trả lời là trích đoạn từ tài liệu công khai của LogisTrust, có nguồn; không dùng dữ liệu doanh nghiệp, không phải tư vấn pháp lý.",
+          "Answers are cited excerpts from LogisTrust's public documents; company data is not used, and this is not legal advice.")}
         {lang === "en" && <span className="block text-muted">The knowledge base is in Vietnamese, so answers are in Vietnamese.</span>}
       </p>
       <div ref={box} className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
@@ -83,7 +83,7 @@ export function ChatWidget() {
       {open && (
         <div className="w-[min(420px,calc(100vw-32px))] overflow-hidden rounded-[16px] border border-line bg-surface shadow-2xl">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <b>{tr("Trợ lý GLP", "GLP assistant")}</b>
+            <b>{tr("Trợ lý LogisTrust", "LogisTrust assistant")}</b>
             <button onClick={() => setOpen(false)} aria-label={tr("Đóng", "Close")} className="px-2 text-muted hover:text-ink">✕</button>
           </div>
           <ChatThread />

@@ -138,12 +138,11 @@ function SideContent({ compact, path, orgName }: { compact: boolean; path: strin
   const org = orgName || tr("Tổ chức chưa đặt tên", "Unnamed organization");
   return (
     <>
-      <Link href="/" title="GLP" className={cx("block shrink-0 pb-4 pt-5 text-white no-underline hover:text-white", compact ? "px-0" : "px-5")}>
+      <Link href="/" title="LogisTrust" className={cx("block shrink-0 pb-4 pt-5 text-white no-underline hover:text-white", compact ? "px-0" : "px-5")}>
         <span className={cx("flex items-center gap-2.5", compact && "justify-center")}>
           <span aria-hidden className="flex flex-col gap-[3px]"><i className="block h-[6px] w-5 rounded-[2px] bg-lime" /><i className="block h-[6px] w-5 rounded-[2px] bg-leaf" /><i className="block h-[6px] w-5 rounded-[2px] bg-teal" /></span>
-          {compact ? <span className="sr-only">GLP</span> : <b className="whitespace-nowrap text-[24px] tracking-tight">GLP</b>}
+          {compact ? <span className="sr-only">LogisTrust</span> : <b className="whitespace-nowrap text-[24px] tracking-tight">LogisTrust</b>}
         </span>
-        {!compact && <span className="mt-1 block whitespace-nowrap text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white/60">Green Logistics Platform</span>}
       </Link>
       <div aria-hidden className={cx("h-[3px] shrink-0 rounded-full bg-gradient-to-r from-lime via-leaf to-teal", compact ? "mx-4" : "mx-5")} />
       <nav aria-label={tr("Điều hướng", "Navigation")} className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden px-3 pt-4">
@@ -403,7 +402,7 @@ function SampleMenu() {
             <b className="text-[14px]">{busy === "load" ? tr("Đang nạp…", "Loading…") : tr("Chỉ nạp dữ liệu mẫu", "Load sample data only")}</b>
             <span className="text-[12.5px] text-muted">{tr("Tự xem dòng lỗi, xử lý ngoại lệ rồi bấm tính.", "Review row errors and exceptions yourself, then calculate.")}</span>
           </button>
-          <button className={item} disabled={!!busy} onClick={() => download("/samples.zip", "glp-du-lieu-mau.zip")}>
+          <button className={item} disabled={!!busy} onClick={() => download("/samples.zip", "logistrust-du-lieu-mau.zip")}>
             <b className="text-[14px]">{tr("Tải CSV mẫu (.zip)", "Download sample CSVs (.zip)")}</b>
             <span className="text-[12.5px] text-muted">{tr("Để thử tải tệp lên bằng tay.", "To try uploading files by hand.")}</span>
           </button>

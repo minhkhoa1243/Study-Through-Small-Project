@@ -16,7 +16,7 @@ SPEC = "Đặc tả GLP v1.1"
 # (nhóm, mã, tên, tóm tắt theo đặc tả, gate, trạng thái xác minh, url)
 LEGAL = [
     ("Phương pháp và tiêu chuẩn", "GLEC v3.3", "GLEC Framework v3.3 — Smart Freight Centre",
-     "Phương pháp tính phát thải logistics mà GLP tham chiếu. Tải từ Smart Freight Centre và đọc điều khoản xem có được nhúng giá trị mặc định vào phần mềm và chatbot không (G8). Cân nhắc lộ trình SFC Certification cho bộ máy tính.",
+     "Phương pháp tính phát thải logistics mà LogisTrust tham chiếu. Tải từ Smart Freight Centre và đọc điều khoản xem có được nhúng giá trị mặc định vào phần mềm và chatbot không (G8). Cân nhắc lộ trình SFC Certification cho bộ máy tính.",
      "L2", "Điều khoản license với phần mềm thương mại và chatbot: chưa xác minh", "https://smartfreightcentre.org/news/13311209"),
     ("Phương pháp và tiêu chuẩn", "ISO 14083:2023", "ISO 14083:2023 — định lượng phát thải khí nhà kính từ chuỗi vận tải",
      "Tiêu chuẩn tham chiếu cùng GLEC. Phải mua bản quyền; không nạp toàn văn vào kho tri thức của trợ lý.", "L2", "", ""),
@@ -35,10 +35,10 @@ LEGAL = [
     ("Kiểm kê khí nhà kính", "QĐ 876/QĐ-TTg", "Quyết định 876/QĐ-TTg", "Văn bản tham chiếu nghiệp vụ về chuyển đổi năng lượng xanh trong giao thông vận tải.",
      "", "", "https://vanban.chinhphu.vn/?docid=206188&pageid=27160"),
     ("Tài trợ đội xe xanh", "QĐ 46/2026/QĐ-TTg", "Quyết định 46/2026/QĐ-TTg, Phụ lục I Mục B",
-     "Loại hình dự án xanh: phương tiện phát thải thấp/không phát thải, hạ tầng năng lượng, dịch vụ sạc. Readiness Pack có phần đối chiếu; GLP chỉ chuẩn bị dữ liệu (G2).",
+     "Loại hình dự án xanh: phương tiện phát thải thấp/không phát thải, hạ tầng năng lượng, dịch vụ sạc. Readiness Pack có phần đối chiếu; LogisTrust chỉ chuẩn bị dữ liệu (G2).",
      "", "Cần thêm link Công báo", ""),
     ("Tài trợ đội xe xanh", "QĐ 21/2025/QĐ-TTg", "Quyết định 21/2025/QĐ-TTg",
-     "Xác nhận dự án xanh do tổ chức độc lập thực hiện; GLP không xác nhận.", "", "Cần thêm link Công báo", ""),
+     "Xác nhận dự án xanh do tổ chức độc lập thực hiện; LogisTrust không xác nhận.", "", "Cần thêm link Công báo", ""),
     ("Tài trợ đội xe xanh", "TT 17/2022/TT-NHNN", "Thông tư 17/2022/TT-NHNN (sửa bởi TT 35/2026/TT-NHNN)",
      "Quản lý rủi ro môi trường trong cấp tín dụng; Readiness Pack chuẩn bị thông tin rủi ro môi trường theo văn bản này.", "", "TT 35/2026: cần thêm link Công báo", ""),
     ("Dữ liệu cá nhân, an ninh mạng, lưu trữ", "Luật 91/2025/QH15", "Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và NĐ 356/2025/NĐ-CP",
@@ -51,7 +51,7 @@ LEGAL = [
      "Hiển thị người dùng đang tương tác với AI, gắn nhãn nội dung do AI tạo; OCR và gợi ý mapping cũng gắn nhãn. QĐ 33/2026 là danh mục rủi ro cao (hiệu lực 15/08/2026). Cảnh báo lái xe chỉ là tín hiệu nội bộ (G3).",
      "L7", "Nội dung từng mục QĐ 33/2026: chưa xác minh", ""),
     ("Thương mại, thanh toán, thuế", "Luật 122/2025/QH15", "Luật Thương mại điện tử 122/2025/QH15, NĐ 248/2026/NĐ-CP, NĐ 52/2024/NĐ-CP",
-     "GLP tự bán SaaS; không marketplace, không giữ tiền, không thu hộ/chi hộ.", "L0", "", "https://vanban.chinhphu.vn/?classid=1&docid=216503&pageid=27160&typegroupid=3"),
+     "LogisTrust tự bán SaaS; không marketplace, không giữ tiền, không thu hộ/chi hộ.", "L0", "", "https://vanban.chinhphu.vn/?classid=1&docid=216503&pageid=27160&typegroupid=3"),
     ("Thương mại, thanh toán, thuế", "Luật 108/2025/QH15", "Luật Quản lý thuế 108/2025/QH15, NĐ 254/2026/NĐ-CP, TT 91/2026/TT-BTC",
      "Hóa đơn điện tử cho gói SaaS; biên nhận cổng thanh toán không phải hóa đơn.", "L4", "Thời điểm lập hóa đơn cho subscription SaaS: chưa xác minh",
      "https://vanban.chinhphu.vn/?docid=218689&pageid=27160&typegroupid=4"),
@@ -69,7 +69,7 @@ LEGAL = [
 def _guide() -> list[tuple[str, str, str]]:
     m = DQI_METHODS["dqi_v1"]
     out = [
-        ("GLP là gì", "Ba đầu ra", "Green Logistics Platform nhận dữ liệu đội xe, nhiên liệu, điện sạc và vận đơn; chuẩn hóa; tính phát thải theo GLEC Framework v3.3 và ISO 14083:2023. Ba đầu ra luôn tách riêng: A. Logistics Carbon Report (tổng kgCO2e, cường độ gCO2e/tkm theo kỳ, xe, chuyến, khách hàng) không phải chứng nhận GLEC/ISO hay kết luận tín dụng; B. Data Quality Index (DQI) 0–100 là chỉ số nội bộ, không phải điểm GLEC, điểm ESG hay xếp hạng tín dụng; C. Green Fleet Financing Readiness Pack không phải phê duyệt vay hay xác nhận dự án xanh."),
+        ("LogisTrust là gì", "Ba đầu ra", "LogisTrust nhận dữ liệu đội xe, nhiên liệu, điện sạc và vận đơn; chuẩn hóa; tính phát thải theo GLEC Framework v3.3 và ISO 14083:2023. Ba đầu ra luôn tách riêng: A. Logistics Carbon Report (tổng kgCO2e, cường độ gCO2e/tkm theo kỳ, xe, chuyến, khách hàng) không phải chứng nhận GLEC/ISO hay kết luận tín dụng; B. Data Quality Index (DQI) 0–100 là chỉ số nội bộ, không phải điểm GLEC, điểm ESG hay xếp hạng tín dụng; C. Green Fleet Financing Readiness Pack không phải phê duyệt vay hay xác nhận dự án xanh."),
         ("Phương pháp tính", "Công thức", "Phát thải E (kgCO2e) = dữ liệu hoạt động × hệ số phát thải EF. Hoạt động vận tải tkm = khối lượng hàng (tấn) × quãng đường thực (km), cộng theo từng leg. Cường độ I (gCO2e/tkm) = E × 1000 / tkm. Khi tkm = 0 thì cường độ là N/A, không chia cho 0 và không hiển thị 0. Boundary MVP là vận tải hàng hóa đường bộ nội địa, ghi WTW; không cộng WTW với WTT hay TTW."),
         ("Phương pháp tính", "Cấp phương pháp Tier", "Tier A: nhiên liệu hoặc điện tiêu thụ đo thực × hệ số (log cấp phát, kWh đo theo xe, hoặc đối soát tồn: tồn đầu + mua − tồn cuối). Tier B: km thực × suất tiêu hao đã xác thực theo xe × hệ số. Tier C (tkm × intensity) để sau MVP. Ước tính thủ công mang nhãn ESTIMATED, có lý do, người nhập, bằng chứng. Hóa đơn mua nhiên liệu không phải lượng tiêu thụ; không chia đều cho các xe khi thiếu log cấp phát."),
         ("Phương pháp tính", "Phân bổ và leg rỗng", "Leg rỗng vẫn ghi phát thải; phát thải của xe chia cho các leg theo vehicle-km, phát thải chuyến chia cho vận đơn theo tỷ lệ tkm (share of tkm), tổng phần chia luôn bằng tổng chuyến. Nhiều điểm giao: tkm từng leg tính với khối lượng hàng còn lại sau mỗi điểm. Không lấy tải trọng thiết kế làm khối lượng hàng thực. Không dùng đường chim bay làm quãng đường thực; quãng đường theo bản đồ là ROUTE_ESTIMATE."),
@@ -135,7 +135,7 @@ def ask(question: str) -> dict:
     scored.sort(key=lambda x: -x[0])
     hits = [d for s, d in scored[:3] if s >= 2.0]
     if not hits:
-        return {"answer": "Chưa có nguồn xác minh cho câu hỏi này trong kho tài liệu của GLP, nên tôi không trả lời để tránh suy đoán. "
+        return {"answer": "Chưa có nguồn xác minh cho câu hỏi này trong kho tài liệu của LogisTrust, nên tôi không trả lời để tránh suy đoán. "
                           "Câu hỏi pháp lý cụ thể cần chuyển người phụ trách.", "sources": [], "grounded": False}
     top = [d for s, d in scored[:2] if s >= 0.6 * scored[0][0]]
     return {"answer": "\n\n".join(d["text"] for d in top), "sources": [{"label": f"{d['source']} — {d['ref']}"} for d in top], "grounded": True}

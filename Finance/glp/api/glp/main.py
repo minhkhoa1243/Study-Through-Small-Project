@@ -43,7 +43,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Green Logistics Platform API", version="0.1.0-m1", lifespan=lifespan)
+app = FastAPI(title="LogisTrust API", version="0.1.0-m1", lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -316,7 +316,7 @@ def samples_zip():
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for name, b in samples.files().items():
             z.writestr(f"{name}.csv", b)
-    return Response(buf.getvalue(), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="glp-du-lieu-mau.zip"'})
+    return Response(buf.getvalue(), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="logistrust-du-lieu-mau.zip"'})
 
 
 class SampleIn(BaseModel):
@@ -503,7 +503,7 @@ def export_report(rid: int, format: str = "pdf", org: Organization = Depends(cur
         data, media, ext = reporting.report_pdf(org, rep, run), "application/pdf", "pdf"
     audit(db, org.id, "report_export", f"report:{rep.id}", format=ext)
     db.commit()
-    return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="glp-bao-cao-{rep.period}-v{rep.version}.{ext}"',
+    return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="logistrust-bao-cao-{rep.period}-v{rep.version}.{ext}"',
                                                      "X-Content-SHA256": reporting.sha256(data)})
 
 
@@ -511,7 +511,7 @@ def export_report(rid: int, format: str = "pdf", org: Organization = Depends(cur
 def readiness(rid: int, org: Organization = Depends(current_org), db: Session = Depends(get_db)):
     rep = owned(db, Report, rid, org)
     data = reporting.readiness_pack(db, org, rep, db.get(CalculationRun, rep.run_id))
-    return Response(data, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="glp-readiness-pack-{rep.period}-v{rep.version}.zip"',
+    return Response(data, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="logistrust-readiness-pack-{rep.period}-v{rep.version}.zip"',
                                                                  "X-Content-SHA256": reporting.sha256(data)})
 
 
@@ -736,7 +736,7 @@ class AskIn(BaseModel):
 
 @post("/assistant/ask")
 def ask(body: AskIn):
-    return {**knowledge.ask(body.question), "ai_notice": "Bạn đang hỏi trợ lý AI. Câu trả lời là trích đoạn từ tài liệu GLP, không phải tư vấn pháp lý."}
+    return {**knowledge.ask(body.question), "ai_notice": "Bạn đang hỏi trợ lý AI. Câu trả lời là trích đoạn từ tài liệu LogisTrust, không phải tư vấn pháp lý."}
 
 
 @get("/audit")

@@ -79,7 +79,7 @@ function Inner() {
         <div className="flex flex-wrap gap-2.5">
           <Button busy={busy === "full"} disabled={!!busy} onClick={() => sample(true)}>{tr("Nạp mẫu và chấm luôn", "Load sample and score")}</Button>
           <Button variant="secondary" busy={busy === "load"} disabled={!!busy} onClick={() => sample(false)}>{tr("Chỉ nạp dữ liệu mẫu", "Load sample data only")}</Button>
-          <Button variant="ghost" onClick={() => download("/samples.zip", "glp-du-lieu-mau.zip")}>{tr("Tải CSV mẫu (.zip)", "Download sample CSVs (.zip)")}</Button>
+          <Button variant="ghost" onClick={() => download("/samples.zip", "logistrust-du-lieu-mau.zip")}>{tr("Tải CSV mẫu (.zip)", "Download sample CSVs (.zip)")}</Button>
         </div>
       </Card>
       <Card className="flex flex-wrap items-center justify-between gap-4">
