@@ -1,0 +1,6 @@
+# Bản Word sinh từ các file .md (trùng nội dung)
+docs-word/
+# Dữ liệu runtime do code C tự sinh (ảnh, cache, báo cáo)
+role-c-outfit/.data/
+# Ảnh outfit tổng hợp dùng cho eval
+role-c-outfit/eval/outfits/*.png
